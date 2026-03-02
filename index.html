@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>월급 계산기 (세전) v3.6</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans KR", sans-serif; }
+    body { margin: 0; padding: 16px; background: #f6f7f9; }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 12px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+    h1 { font-size: 18px; margin: 0 0 10px; }
+    h2 { font-size: 14px; margin: 0 0 10px; color:#111827; }
+    .seg { display:flex; gap:8px; }
+    .seg button {
+      flex:1; padding:10px 12px; border-radius: 12px;
+      border:1px solid #e2e6ee; background:#fff; font-weight: 900; cursor:pointer;
+    }
+    .seg button.active { background:#111827; color:#fff; border-color:#111827; }
+    .grid { display:grid; gap:10px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 680px){ .grid{ grid-template-columns: 1fr; } }
+    label { display:block; font-size: 12px; color:#4b5563; margin-bottom: 6px; }
+    input {
+      width: 100%; box-sizing: border-box;
+      padding: 12px; border-radius: 12px; border:1px solid #e5e7eb;
+      font-size: 16px;
+    }
+    input.money { text-align: right; }
+    .muted { color:#6b7280; font-size: 12px; line-height: 1.45; }
+    .mono { font-variant-numeric: tabular-nums; }
+    .hr { border:none; border-top:1px solid #eef1f6; margin:10px 0; }
+
+    .kv { display:flex; justify-content: space-between; gap:10px; align-items: baseline; }
+    .kv .k { color:#374151; font-size: 13px; }
+    .kv .v { font-weight: 900; }
+    .big { font-size: 22px; font-weight: 900; }
+
+    .btns { display:flex; gap:8px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid #e5e7eb;
+      background:#fff; cursor:pointer; font-weight: 900;
+    }
+    .btn.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+    .btn.ghost { background:#f3f4f6; border-color:#f3f4f6; }
+
+    details { border: 1px solid #eef2f7; border-radius: 12px; padding: 10px 12px; background: #f8fafc; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display:none; }
+    summary::marker { content: ""; }
+    summary {
+      display:flex; align-items:center; justify-content: space-between; gap:10px;
+      cursor:pointer; font-weight: 900; color:#111827; margin: 0;
+    }
+    .chev { font-weight: 900; color:#6b7280; transition: transform .15s ease; }
+    details[open] .chev { transform: rotate(180deg); }
+
+    .detailGrid { display:grid; gap:8px; margin-top: 10px; }
+    .smallkv { display:flex; justify-content: space-between; gap:10px; }
+    .smallkv .k { font-size: 12px; color:#6b7280; }
+    .smallkv .v { font-size: 12px; color:#111827; font-weight: 800; }
+
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px; font-weight:800; }
+    .sectionTitle { margin-top: 6px; font-size: 12px; font-weight: 900; color:#111827; }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+<style>
+  /* PWA helpers */
+  .pwa-version-badge{
+    position: fixed; right: 12px; bottom: 12px; z-index: 9999;
+    font: 600 12px/1.2 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+    color: rgba(255,255,255,.92);
+    background: rgba(17,24,39,.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px;
+    padding: 6px 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    user-select:none;
+  }
+  .pwa-install-banner{
+    position: fixed; left: 12px; right: 12px; bottom: 56px; z-index: 9998;
+    display:none; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 12px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(17,24,39,.12);
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0,0,0,.16);
+    font: 500 14px/1.35 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+    color: #111827;
+  }
+  .pwa-install-banner strong{ font-weight: 800; }
+  .pwa-install-actions{ display:flex; gap:8px; flex-shrink:0; }
+  .pwa-btn{
+    appearance:none; border: 0; cursor: pointer;
+    padding: 10px 12px; border-radius: 12px;
+    font: 700 14px/1 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+  }
+  .pwa-btn-primary{ background:#0ea5e9; color:#fff; }
+  .pwa-btn-ghost{ background: rgba(17,24,39,.06); color:#111827; }
+  .pwa-toast{
+    position: fixed; left: 50%; transform: translateX(-50%);
+    top: 12px; z-index: 10000;
+    display:none;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(17,24,39,.12);
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0,0,0,.16);
+    font: 600 14px/1.3 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
+    color: #111827;
+    max-width: min(520px, calc(100vw - 24px));
+  }
+</style>
+
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>월급 계산기 (세전) v3.6</h1>
+      <div class="seg" role="tablist" aria-label="직군 선택">
+        <button id="tabRN" class="active" type="button">RN (간호사)</button>
+        <button id="tabAN" type="button">AN (조무사)</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0">
+        ✅ 기본근로시간 <b>209h</b> 고정 · 휴일근로 <b>1일 8h</b> 고정 · RN/AN 입력값 각각 저장
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>기본 정보</h2>
+      <div class="grid">
+        <div>
+          <label>기본급 (원)</label>
+          <input id="basePay" class="money" type="text" inputmode="numeric" placeholder="예: 2,100,000" />
+        </div>
+
+        <div>
+          <label>면허수당/직무수당 (원)</label>
+          <input id="allowancePay" class="money" type="text" inputmode="numeric" placeholder="RN 100,000 / AN 50,000" />
+          <div class="muted">탭 전환 시 RN/AN 기본값 자동 적용(수정 가능)</div>
+        </div>
+
+        <div>
+          <label>기타수당 (원, 있으면)</label>
+          <input id="extraPay" class="money" type="text" inputmode="numeric" placeholder="예: 0" />
+        </div>
+
+        <div class="muted" style="padding: 8px 2px;">
+          <span class="pill mono">고정 기준</span><br/>
+          • 통상시급 = (기본급+수당) ÷ 209h<br/>
+          • 휴일근로 1일 = 8h (×1.5배)
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>근무 개수 입력 (D/E/N/BD/BN)</h2>
+      <div class="grid">
+        <div><label>D</label><input id="cntD" type="number" inputmode="numeric" min="0" step="1" /></div>
+        <div><label>E <span class="muted">(야간가산 1h/회)</span></label><input id="cntE" type="number" inputmode="numeric" min="0" step="1" /></div>
+        <div><label>N <span class="muted">(고정수당)</span></label><input id="cntN" type="number" inputmode="numeric" min="0" step="1" /></div>
+        <div><label>BD <span class="muted">(연장 4h/회)</span></label><input id="cntBD" type="number" inputmode="numeric" min="0" step="1" /></div>
+        <div><label>BN <span class="muted">(연장 4h/회 + 고정수당)</span></label><input id="cntBN" type="number" inputmode="numeric" min="0" step="1" /></div>
+        <div><label>휴일근로(일수)</label><input id="holidayDays" type="number" inputmode="numeric" min="0" step="1" /></div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="grid">
+        <div>
+          <label>야간 고정수당 (1회당, 원)</label>
+          <input id="nightFixedPay" class="money" type="text" inputmode="numeric" placeholder="RN 80,000 / AN 55,000" />
+          <div class="muted">N 및 BN에 적용</div>
+        </div>
+        <div>
+          <label>추가 연장시간 (시간, 있으면)</label>
+          <input id="otHoursExtra" type="number" inputmode="decimal" min="0" step="0.5" />
+          <div class="muted">BD/BN 자동 연장 외 추가만</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>결과</h2>
+
+      <div class="kv">
+        <div class="k">세전 합계(예상)</div>
+        <div class="v big mono" id="gross">0 원</div>
+      </div>
+
+      <hr class="hr" />
+
+      <div class="kv"><div class="k">통상시급</div><div class="v mono" id="hourly">0 원</div></div>
+      <div class="kv"><div class="k">연장수당(1.5배)</div><div class="v mono" id="otPay">0 원</div></div>
+      <div class="kv"><div class="k">야간수당(가산분 0.5배)</div><div class="v mono" id="nightPremiumPay">0 원</div></div>
+      <div class="kv"><div class="k">야간 고정수당</div><div class="v mono" id="nightFixedTotal">0 원</div></div>
+      <div class="kv"><div class="k">휴일수당(1.5배)</div><div class="v mono" id="holidayPay">0 원</div></div>
+
+      <div style="height:10px"></div>
+
+      <details id="detailsBox">
+        <summary>
+          <span>상세 계산식 보기</span>
+          <span class="chev">▼</span>
+        </summary>
+
+        <div class="detailGrid">
+          <div class="smallkv"><span class="k">통상시급 산식</span><span class="v mono" id="hourlyFormula">(기본급 + 수당) ÷ 209h</span></div>
+
+          <div class="sectionTitle">근무 1회당 기준금액(참고용)</div>
+          <div class="smallkv"><span class="k">D 1회(8h)</span><span class="v mono" id="oneD">0 원</span></div>
+          <div class="smallkv"><span class="k">E 1회 야간가산분(1h×0.5)</span><span class="v mono" id="oneE">0 원</span></div>
+          <div class="smallkv"><span class="k">BD 1회 연장수당(4h×1.5)</span><span class="v mono" id="oneBD">0 원</span></div>
+          <div class="smallkv"><span class="k">N 1회 고정수당</span><span class="v mono" id="oneN">0 원</span></div>
+          <div class="smallkv"><span class="k">BN 1회 추가분(연장+고정)</span><span class="v mono" id="oneBN">0 원</span></div>
+          <div class="smallkv"><span class="k">휴일 1일 수당(8h×1.5)</span><span class="v mono" id="oneHoliday">0 원</span></div>
+
+          <hr class="hr" style="margin:8px 0" />
+
+          <div class="smallkv"><span class="k">연장시간</span><span class="v mono" id="otHoursDetail">0h</span></div>
+          <div class="smallkv"><span class="k">야간가산시간(E×1h)</span><span class="v mono" id="nightHoursDetail">0h</span></div>
+          <div class="smallkv"><span class="k">야간고정 적용횟수(N+BN)</span><span class="v mono" id="nightFixedDetail">0회</span></div>
+          <div class="smallkv"><span class="k">휴일근로</span><span class="v mono" id="holidayDetail">0일 × 8h × 1.5</span></div>
+
+          <hr class="hr" style="margin:8px 0" />
+
+          <div class="smallkv"><span class="k">기본급</span><span class="v mono" id="baseOut">0 원</span></div>
+          <div class="smallkv"><span class="k">수당(면허/직무)</span><span class="v mono" id="allowOut">0 원</span></div>
+          <div class="smallkv"><span class="k">기타수당</span><span class="v mono" id="extraOut">0 원</span></div>
+        </div>
+      </details>
+
+      <div class="btns" style="margin-top:12px">
+        <button class="btn primary" id="copySummaryBtn" type="button">요약 복사</button>
+        <button class="btn" id="copyDetailBtn" type="button">상세 복사</button>
+        <button class="btn ghost" id="resetBtn" type="button">입력 초기화(현재 탭만)</button>
+      </div>
+
+      <div class="muted" style="margin-top:8px">
+        ※ 엑셀 기준: 연장=1.5배 전체, 야간(E)=0.5배 가산분, N/BN=고정수당
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "salary_calc_v36";
+
+    const el = (id) => document.getElementById(id);
+
+    const tabRN = el("tabRN");
+    const tabAN = el("tabAN");
+
+    const basePay = el("basePay");
+    const allowancePay = el("allowancePay");
+    const extraPay = el("extraPay");
+
+    const cntD = el("cntD");
+    const cntE = el("cntE");
+    const cntN = el("cntN");
+    const cntBD = el("cntBD");
+    const cntBN = el("cntBN");
+    const holidayDays = el("holidayDays");
+
+    const nightFixedPay = el("nightFixedPay");
+    const otHoursExtra = el("otHoursExtra");
+
+    // Simple outputs
+    const grossOut = el("gross");
+    const hourlyOut = el("hourly");
+    const otPayOut = el("otPay");
+    const nightPremiumPayOut = el("nightPremiumPay");
+    const nightFixedTotalOut = el("nightFixedTotal");
+    const holidayPayOut = el("holidayPay");
+
+    // Detail outputs
+    const hourlyFormulaOut = el("hourlyFormula");
+    const otHoursDetailOut = el("otHoursDetail");
+    const nightHoursDetailOut = el("nightHoursDetail");
+    const nightFixedDetailOut = el("nightFixedDetail");
+    const holidayDetailOut = el("holidayDetail");
+    const baseOut = el("baseOut");
+    const allowOut = el("allowOut");
+    const extraOut = el("extraOut");
+
+    // per-shift outputs
+    const oneDOut = el("oneD");
+    const oneEOut = el("oneE");
+    const oneBDOut = el("oneBD");
+    const oneNOut = el("oneN");
+    const oneBNOut = el("oneBN");
+    const oneHolidayOut = el("oneHoliday");
+
+    const copySummaryBtn = el("copySummaryBtn");
+    const copyDetailBtn = el("copyDetailBtn");
+    const resetBtn = el("resetBtn");
+
+    const BASE_HOURS = 209;
+    const HOLIDAY_HOURS_PER_DAY = 8;
+
+    let role = "RN";
+
+    const defaults = {
+      RN: { allowancePay: 100000, nightFixedPay: 80000 },
+      AN: { allowancePay:  50000, nightFixedPay: 55000 }
+    };
+
+    // Money helpers
+    const stripDigits = (s) => String(s ?? "").replace(/[^\d]/g, "");
+    const parseMoney = (s) => {
+      const digits = stripDigits(s);
+      return digits ? Number(digits) : 0;
+    };
+    const fmtMoney = (n) => (Math.round(Number(n) || 0)).toLocaleString("ko-KR");
+    const fmtWon = (n) => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + " 원";
+
+    function moneyInputHandler(e) {
+      const input = e.target;
+      const old = input.value;
+      const caret = input.selectionStart ?? old.length;
+
+      const left = old.slice(0, caret);
+      const leftDigits = stripDigits(left).length;
+
+      const num = parseMoney(old);
+      const formatted = fmtMoney(num);
+
+      input.value = formatted;
+
+      let pos = 0, digitsSeen = 0;
+      while (pos < formatted.length && digitsSeen < leftDigits) {
+        if (/\d/.test(formatted[pos])) digitsSeen++;
+        pos++;
+      }
+      input.setSelectionRange(pos, pos);
+    }
+
+    function n(v){
+      const x = Number(v);
+      return Number.isFinite(x) ? x : 0;
+    }
+
+    function calc() {
+      const base = parseMoney(basePay.value);
+      const allow = parseMoney(allowancePay.value);
+      const extra = parseMoney(extraPay.value);
+
+      const cE = n(cntE.value);
+      const cN = n(cntN.value);
+      const cBD = n(cntBD.value);
+      const cBN = n(cntBN.value);
+
+      const hDays = n(holidayDays.value);
+
+      const nightFixedEach = parseMoney(nightFixedPay.value);
+      const otExtra = n(otHoursExtra.value);
+
+      const hourly = (base + allow) / BASE_HOURS;
+
+      const nightPremiumHours = cE * 1;
+      const otHoursAuto = (cBD + cBN) * 4;
+      const otHoursTotal = otHoursAuto + otExtra;
+
+      const nightFixedCount = (cN + cBN);
+      const nightFixedTotal = nightFixedCount * nightFixedEach;
+
+      const otPay = hourly * 1.5 * otHoursTotal;
+      const nightPremiumPay = hourly * 0.5 * nightPremiumHours;
+      const holidayPay = (hourly * HOLIDAY_HOURS_PER_DAY) * 1.5 * hDays;
+
+      const gross = base + allow + extra + otPay + nightPremiumPay + nightFixedTotal + holidayPay;
+
+      // Simple
+      grossOut.textContent = fmtWon(gross);
+      hourlyOut.textContent = fmtWon(hourly);
+      otPayOut.textContent = fmtWon(otPay);
+      nightPremiumPayOut.textContent = fmtWon(nightPremiumPay);
+      nightFixedTotalOut.textContent = fmtWon(nightFixedTotal);
+      holidayPayOut.textContent = fmtWon(holidayPay);
+
+      // Detail
+      hourlyFormulaOut.textContent = `(${fmtWon(base)} + ${fmtWon(allow)}) ÷ ${BASE_HOURS}h`;
+
+      // per-shift reference values
+      const oneD = hourly * 8;
+      const oneE = hourly * 0.5 * 1;                 // 야간 가산분만
+      const oneBD = hourly * 1.5 * 4;                // 엑셀 기준: 연장 1.5배 전체
+      const oneN = nightFixedEach;                   // 고정수당
+      const oneBN = (hourly * 1.5 * 4) + nightFixedEach; // 연장 + 고정
+      const oneHoliday = hourly * 1.5 * 8;           // 휴일 1일 수당
+
+      oneDOut.textContent = fmtWon(oneD);
+      oneEOut.textContent = fmtWon(oneE);
+      oneBDOut.textContent = fmtWon(oneBD);
+      oneNOut.textContent = fmtWon(oneN);
+      oneBNOut.textContent = fmtWon(oneBN);
+      oneHolidayOut.textContent = fmtWon(oneHoliday);
+
+      otHoursDetailOut.textContent = `${otHoursTotal}h = (BD+BN)×4h(${otHoursAuto}h) + 추가(${otExtra}h)`;
+      nightHoursDetailOut.textContent = `${nightPremiumHours}h (E=${cE})`;
+      nightFixedDetailOut.textContent = `${nightFixedCount}회 = N(${cN}) + BN(${cBN})`;
+      holidayDetailOut.textContent = `${hDays}일 × ${HOLIDAY_HOURS_PER_DAY}h × 1.5`;
+
+      baseOut.textContent = fmtWon(base);
+      allowOut.textContent = fmtWon(allow);
+      extraOut.textContent = fmtWon(extra);
+    }
+
+    function snapshotInputs(){
+      return {
+        basePay: basePay.value,
+        allowancePay: allowancePay.value,
+        extraPay: extraPay.value,
+        cntD: cntD.value,
+        cntE: cntE.value,
+        cntN: cntN.value,
+        cntBD: cntBD.value,
+        cntBN: cntBN.value,
+        holidayDays: holidayDays.value,
+        nightFixedPay: nightFixedPay.value,
+        otHoursExtra: otHoursExtra.value
+      };
+    }
+
+    function applyInputs(data){
+      basePay.value = data.basePay ?? "";
+      allowancePay.value = data.allowancePay ?? "";
+      extraPay.value = data.extraPay ?? "";
+
+      cntD.value = data.cntD ?? "";
+      cntE.value = data.cntE ?? "";
+      cntN.value = data.cntN ?? "";
+      cntBD.value = data.cntBD ?? "";
+      cntBN.value = data.cntBN ?? "";
+      holidayDays.value = data.holidayDays ?? "";
+
+      nightFixedPay.value = data.nightFixedPay ?? "";
+      otHoursExtra.value = data.otHoursExtra ?? "";
+    }
+
+    function ensureDefaultsIfEmpty(){
+      const d = defaults[role];
+      if (!stripDigits(allowancePay.value)) allowancePay.value = fmtMoney(d.allowancePay);
+      if (!stripDigits(nightFixedPay.value)) nightFixedPay.value = fmtMoney(d.nightFixedPay);
+
+      [basePay, allowancePay, nightFixedPay, extraPay].forEach(inp => {
+        inp.value = fmtMoney(parseMoney(inp.value));
+      });
+    }
+
+    function loadStore(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { activeRole: "RN", RN: null, AN: null };
+      try { return JSON.parse(raw); } catch { return { activeRole: "RN", RN: null, AN: null }; }
+    }
+
+    function saveStore(store){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function persist(){
+      const store = loadStore();
+      store[role] = snapshotInputs();
+      store.activeRole = role;
+      saveStore(store);
+    }
+
+    function switchRole(nextRole){
+      const store = loadStore();
+      store[role] = snapshotInputs();
+      store.activeRole = nextRole;
+      saveStore(store);
+
+      role = nextRole;
+      tabRN.classList.toggle("active", role === "RN");
+      tabAN.classList.toggle("active", role === "AN");
+
+      applyInputs(store[nextRole] ?? {});
+      ensureDefaultsIfEmpty();
+      calc();
+    }
+
+    async function copyText(text, btn){
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = "복사 완료!";
+        setTimeout(() => btn.textContent = old, 1200);
+      } catch {
+        window.prompt("복사해서 사용해줘:", text);
+      }
+    }
+
+    // Events
+    tabRN.addEventListener("click", () => switchRole("RN"));
+    tabAN.addEventListener("click", () => switchRole("AN"));
+
+    [basePay, allowancePay, nightFixedPay, extraPay].forEach(inp => {
+      inp.addEventListener("input", (e) => { moneyInputHandler(e); persist(); calc(); });
+      inp.addEventListener("change", (e) => { moneyInputHandler(e); persist(); calc(); });
+    });
+
+    [cntD, cntE, cntN, cntBD, cntBN, holidayDays, otHoursExtra].forEach(inp => {
+      inp.addEventListener("input", () => { persist(); calc(); });
+      inp.addEventListener("change", () => { persist(); calc(); });
+    });
+
+    copySummaryBtn.addEventListener("click", () => {
+      const text =
+`[월급 계산기 - ${role} (요약)]
+- 세전 합계(예상): ${grossOut.textContent}
+- 통상시급: ${hourlyOut.textContent}
+- 연장수당: ${otPayOut.textContent}
+- 야간수당: ${nightPremiumPayOut.textContent}
+- 야간고정: ${nightFixedTotalOut.textContent}
+- 휴일수당: ${holidayPayOut.textContent}`;
+      copyText(text, copySummaryBtn);
+    });
+
+    copyDetailBtn.addEventListener("click", () => {
+      const text =
+`[월급 계산기 - ${role} (상세)]
+- 세전 합계(예상): ${grossOut.textContent}
+
+[근무 1회당 기준금액(참고)]
+- D(8h): ${oneDOut.textContent}
+- E 야간가산분(1h×0.5): ${oneEOut.textContent}
+- BD 연장(4h×1.5): ${oneBDOut.textContent}
+- N 고정: ${oneNOut.textContent}
+- BN(연장+고정): ${oneBNOut.textContent}
+- 휴일 1일(8h×1.5): ${oneHolidayOut.textContent}
+
+[핵심 결과]
+- 통상시급: ${hourlyOut.textContent}
+- 연장수당: ${otPayOut.textContent}
+- 야간수당: ${nightPremiumPayOut.textContent}
+- 야간고정: ${nightFixedTotalOut.textContent}
+- 휴일수당: ${holidayPayOut.textContent}`;
+      copyText(text, copyDetailBtn);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      const store = loadStore();
+      store[role] = null;
+      saveStore(store);
+
+      applyInputs({});
+      ensureDefaultsIfEmpty();
+      persist();
+      calc();
+    });
+
+    // Init
+    (function init(){
+      const store = loadStore();
+      role = store.activeRole || "RN";
+
+      tabRN.classList.toggle("active", role === "RN");
+      tabAN.classList.toggle("active", role === "AN");
+
+      applyInputs(store[role] ?? {});
+      ensureDefaultsIfEmpty();
+      persist();
+      calc();
+    })();
+  </script>
+
+<div class="pwa-install-banner" id="pwaInstallBanner" role="dialog" aria-live="polite">
+  <div>
+    <strong>월급계산기</strong>를 홈 화면에 추가하면 <b>앱처럼</b> 쓸 수 있어요.
+    <div style="opacity:.75; font-size:12px; margin-top:2px;">오프라인에서도 열립니다 · 업데이트는 자동 반영</div>
+  </div>
+  <div class="pwa-install-actions">
+    <button class="pwa-btn pwa-btn-ghost" id="pwaInstallLater">나중에</button>
+    <button class="pwa-btn pwa-btn-primary" id="pwaInstallNow">설치</button>
+  </div>
+</div>
+<div class="pwa-toast" id="pwaToast"></div>
+
+<script>
+(() => {
+  const APP_VERSION = "3.6";
+  const toastEl = document.getElementById("pwaToast");
+  const bannerEl = document.getElementById("pwaInstallBanner");
+  const btnLater = document.getElementById("pwaInstallLater");
+  const btnNow = document.getElementById("pwaInstallNow");
+
+  const showToast = (msg, ms=3800) => {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.style.display = "block";
+    window.clearTimeout(showToast._t);
+    showToast._t = window.setTimeout(() => toastEl.style.display = "none", ms);
+  };
+
+  // --- Install prompt (Android Chrome 등) ---
+  let deferredPrompt = null;
+  const canShowBanner = () => {
+    try {
+      const key = "pwa_install_hide_until";
+      const until = Number(localStorage.getItem(key) || "0");
+      return Date.now() > until;
+    } catch (e) { return true; }
+  };
+  const hideBannerForDays = (days) => {
+    try {
+      localStorage.setItem("pwa_install_hide_until", String(Date.now() + days*24*60*60*1000));
+    } catch (e) {}
+    if (bannerEl) bannerEl.style.display = "none";
+  };
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    // mini-infobar 막고, 우리가 안내 띄움
+    e.preventDefault();
+    deferredPrompt = e;
+    if (bannerEl && canShowBanner()) bannerEl.style.display = "flex";
+  });
+
+  // 이미 설치되어 있으면 안내 숨김
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (isStandalone && bannerEl) bannerEl.style.display = "none";
+
+  if (btnLater) btnLater.addEventListener("click", () => hideBannerForDays(7));
+  if (btnNow) btnNow.addEventListener("click", async () => {
+    // iOS는 beforeinstallprompt가 없음 -> 안내 토스트
+    const ua = navigator.userAgent || "";
+    const isiOS = /iPhone|iPad|iPod/i.test(ua);
+    const isKakao = /KAKAOTALK/i.test(ua);
+    if (isiOS) {
+      if (isKakao) {
+        showToast("카톡 내 브라우저에선 설치가 제한될 수 있어요. 우측 상단 메뉴 → ‘브라우저에서 열기’ 후, 공유 버튼 → ‘홈 화면에 추가’!");
+      } else {
+        showToast("사파리에서 공유 버튼 → ‘홈 화면에 추가’를 눌러 설치할 수 있어요.");
+      }
+      hideBannerForDays(7);
+      return;
+    }
+
+    if (!deferredPrompt) {
+      // 지원 안되거나 이미 한 번 처리된 경우
+      showToast("설치 안내가 안 뜨면 브라우저 메뉴에서 ‘홈 화면에 추가’를 찾아보세요.");
+      hideBannerForDays(7);
+      return;
+    }
+
+    bannerEl && (bannerEl.style.display = "none");
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+    deferredPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      showToast("설치 완료! 홈 화면에서 ‘월급계산기’를 열어보세요 🙂");
+    } else {
+      hideBannerForDays(7);
+    }
+  });
+
+  // --- Service worker + 자동 업데이트 반영 ---
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+      try {
+        const reg = await navigator.serviceWorker.register("./service-worker.js");
+
+        // 새 SW가 설치되면 사용자에게 새 버전 적용 여부를 안내
+        reg.addEventListener("updatefound", () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", () => {
+            if (newWorker.state === "installed") {
+              if (navigator.serviceWorker.controller) {
+                // 이미 구 SW로 열려있음 -> 새로고침 안내
+                const ok = confirm("새 버전이 있어요. 지금 업데이트할까요?");
+                if (ok) {
+                  newWorker.postMessage({ type: "SKIP_WAITING" });
+                }
+              }
+            }
+          });
+        });
+
+        // 컨트롤러가 바뀌면(새 SW 적용) 자동 새로고침
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
+        // 주기적으로 업데이트 체크 (5분)
+        setInterval(() => reg.update().catch(() => {}), 5 * 60 * 1000);
+      } catch (e) {
+        // noop
+      }
+    });
+  }
+
+  // iOS/카톡에서 설치 안내가 필요한 경우: 한 번만 힌트 띄우기
+  (function iOSHintOnce(){
+    const ua = navigator.userAgent || "";
+    const isiOS = /iPhone|iPad|iPod/i.test(ua);
+    if (!isiOS) return;
+    if (isStandalone) return;
+    try {
+      const key = "ios_install_hint_shown_v" + APP_VERSION;
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch (e) {}
+
+    const isKakao = /KAKAOTALK/i.test(ua);
+    if (isKakao) {
+      showToast("설치하려면: 우측 상단 메뉴 → ‘브라우저에서 열기’ → 공유 버튼 → ‘홈 화면에 추가’");
+    } else {
+      showToast("설치하려면: 사파리 공유 버튼 → ‘홈 화면에 추가’");
+    }
+  })();
+})();
+</script>
+</body>
+</html>
