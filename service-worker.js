@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salary-calc-v3.8.4';
+const CACHE_NAME = 'salary-calc-v3.8.6-202603021919';
 
 const FILES_TO_CACHE = [
   './',
