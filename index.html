@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>월급 계산기 (세전) v3.6</title>
+  <title>월급 계산기 (세전/세후) v3.8.3</title>
   <style>
     :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans KR", sans-serif; }
     body { margin: 0; padding: 16px; background: #f6f7f9; }
@@ -20,12 +20,13 @@
     .grid { display:grid; gap:10px; grid-template-columns: 1fr 1fr; }
     @media (max-width: 680px){ .grid{ grid-template-columns: 1fr; } }
     label { display:block; font-size: 12px; color:#4b5563; margin-bottom: 6px; }
-    input {
+    input, select {
       width: 100%; box-sizing: border-box;
       padding: 12px; border-radius: 12px; border:1px solid #e5e7eb;
-      font-size: 16px;
+      font-size: 16px; background:#fff;
     }
     input.money { text-align: right; }
+    input.small { padding: 10px 12px; font-size: 14px; }
     .muted { color:#6b7280; font-size: 12px; line-height: 1.45; }
     .mono { font-variant-numeric: tabular-nums; }
     .hr { border:none; border-top:1px solid #eef1f6; margin:10px 0; }
@@ -61,75 +62,46 @@
 
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px; font-weight:800; }
     .sectionTitle { margin-top: 6px; font-size: 12px; font-weight: 900; color:#111827; }
+
+    .row { display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+    .check {
+      display:flex; align-items:center; gap:8px;
+      padding: 8px 10px; border-radius: 999px;
+      background:#eef2f7; border:1px solid #e5e7eb;
+      font-size: 12px; font-weight: 900; color:#111827;
+      user-select:none;
+    }
+    .check input { width:auto; padding:0; }
+
+    .miniCard {
+      margin-top:10px;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      background:#fff;
+      padding:10px 12px;
+    }
+    .twoCol { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 680px){ .twoCol{ grid-template-columns: 1fr; } }
+    .inline { display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+    .inline > * { flex: 1; min-width: 180px; }
+    .hintBox {
+      margin-top:8px; padding:10px 12px;
+      border-radius:12px; background:#f3f4f6; border:1px solid #e5e7eb;
+    }
   </style>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#111827" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-
-<style>
-  /* PWA helpers */
-  .pwa-version-badge{
-    position: fixed; right: 12px; bottom: 12px; z-index: 9999;
-    font: 600 12px/1.2 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
-    color: rgba(255,255,255,.92);
-    background: rgba(17,24,39,.82);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,.18);
-    border-radius: 999px;
-    padding: 6px 10px;
-    box-shadow: 0 6px 18px rgba(0,0,0,.18);
-    user-select:none;
-  }
-  .pwa-install-banner{
-    position: fixed; left: 12px; right: 12px; bottom: 56px; z-index: 9998;
-    display:none; gap: 10px; align-items: center; justify-content: space-between;
-    padding: 12px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(17,24,39,.12);
-    background: rgba(255,255,255,.92);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 10px 28px rgba(0,0,0,.16);
-    font: 500 14px/1.35 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
-    color: #111827;
-  }
-  .pwa-install-banner strong{ font-weight: 800; }
-  .pwa-install-actions{ display:flex; gap:8px; flex-shrink:0; }
-  .pwa-btn{
-    appearance:none; border: 0; cursor: pointer;
-    padding: 10px 12px; border-radius: 12px;
-    font: 700 14px/1 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
-  }
-  .pwa-btn-primary{ background:#0ea5e9; color:#fff; }
-  .pwa-btn-ghost{ background: rgba(17,24,39,.06); color:#111827; }
-  .pwa-toast{
-    position: fixed; left: 50%; transform: translateX(-50%);
-    top: 12px; z-index: 10000;
-    display:none;
-    padding: 10px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(17,24,39,.12);
-    background: rgba(255,255,255,.92);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 10px 28px rgba(0,0,0,.16);
-    font: 600 14px/1.3 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
-    color: #111827;
-    max-width: min(520px, calc(100vw - 24px));
-  }
-</style>
-
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>월급 계산기 (세전) v3.6</h1>
+      <h1>월급 계산기 (세전/세후) v3.8.3</h1>
       <div class="seg" role="tablist" aria-label="직군 선택">
         <button id="tabRN" class="active" type="button">RN (간호사)</button>
         <button id="tabAN" type="button">AN (조무사)</button>
       </div>
       <p class="muted" style="margin:10px 0 0">
-        ✅ 기본근로시간 <b>209h</b> 고정 · 휴일근로 <b>1일 8h</b> 고정 · RN/AN 입력값 각각 저장
+        ✅ 기본근로시간 <b>209h</b> 고정 · 휴일근로 <b>1일 8h</b> 고정 · RN/AN 입력값 각각 저장<br/>
+        ✅ 4대보험 자동: <b>보수월액(십만원 절사 추정) + 10원 절사</b> + <b>연도별 요율</b><br/>
+        ✅ 소득세 자동: <b>간이세액표(2024)</b> 기반(파일 교체로 업데이트)
       </p>
     </div>
 
@@ -197,6 +169,193 @@
 
       <hr class="hr" />
 
+      <div class="kv">
+        <div class="k">공제 합계(예상)</div>
+        <div class="v mono" id="deductionsTotal">0 원</div>
+      </div>
+
+      <div class="kv" style="margin-top:6px">
+        <div class="k">세후 실수령(예상)</div>
+        <div class="v big mono" id="net">0 원</div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <details id="taxDetails" open>
+        <summary>
+          <span>공제 항목 입력(수동/자동)</span>
+          <span class="chev">▼</span>
+        </summary>
+
+        <div class="row" style="margin-top:10px">
+          <label class="check" style="margin:0">
+            <input id="autoIncomeTax" type="checkbox" checked />
+            근로소득세 자동(간이세액표)
+          </label>
+          <div class="muted">체크 시 근로소득세 입력란 자동/잠금</div>
+        </div>
+
+        <div class="miniCard" id="incomeTaxAutoBox">
+          <div class="inline">
+            <div>
+              <label>공제대상가족 수(본인 포함)</label>
+              <select id="familyCount">
+                <option value="1">1명</option><option value="2">2명</option><option value="3">3명</option>
+                <option value="4">4명</option><option value="5">5명</option><option value="6">6명</option>
+                <option value="7">7명</option><option value="8">8명</option><option value="9">9명</option>
+                <option value="10">10명</option><option value="11">11명</option>
+              </select>
+              <div class="muted">대부분 1명(본인) 또는 2명(본인+1)</div>
+            </div>
+
+            <div>
+              <label>원천징수 비율</label>
+              <select id="withholdingRate">
+                <option value="80">80%</option>
+                <option value="100" selected>100%</option>
+                <option value="120">120%</option>
+              </select>
+              <div class="muted">회사에서 80/100/120 중 하나 사용</div>
+            </div>
+          </div>
+
+          <div class="inline" style="margin-top:10px">
+            <div>
+              <label>비과세/학자금 제외 금액(원, 선택)</label>
+              <input id="nonTaxPay" class="money" type="text" inputmode="numeric" placeholder="예: 식대 비과세 200,000" />
+              <div class="muted">간이세액표의 월급여액은 “비과세/학자금 제외” 기준</div>
+            </div>
+            <div>
+              <label>간이세액표 기준 월급여액(참고)</label>
+              <input id="taxableWagePreview" class="small mono" type="text" readonly />
+              <div class="muted">= 세전총액 - 비과세(선택)</div>
+            </div>
+          </div>
+
+          <div class="hintBox muted" style="margin-top:10px">
+            ⚠️ 간이세액표 파일: <span class="mono">tax_table_2024.js</span><br/>
+            • 홈택스에서 새 표 받으면 이 파일만 교체하면 됨(코드 거의 그대로)
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <label class="check" style="margin:0">
+            <input id="autoLocalTax" type="checkbox" checked />
+            지방소득세 자동(근로소득세×10%)
+          </label>
+          <div class="muted">체크 시 지방소득세 입력란 자동/잠금</div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <label class="check" style="margin:0">
+            <input id="auto4Ins" type="checkbox" checked />
+            4대보험 자동(연도/요율/절사 적용)
+          </label>
+          <div class="muted">체크 시 국민/건강/장기요양/고용 자동/잠금</div>
+        </div>
+
+        <div class="miniCard">
+          <div class="inline">
+            <div>
+              <label>적용연도(4대보험 자동 계산용)</label>
+              <select id="rateYear">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+              </select>
+              <div class="muted">명세서 연도에 맞춰 선택</div>
+            </div>
+
+            <div>
+              <label>현재 적용 요율(요약)</label>
+              <input id="rateSummary" class="small mono" type="text" readonly />
+              <div class="muted">고급설정에서 % 수정 가능</div>
+            </div>
+          </div>
+
+          <details id="rateAdvanced" style="margin-top:10px; background:#f8fafc;">
+            <summary>
+              <span>고급설정: 연도별 요율(%) 직접 수정</span>
+              <span class="chev">▼</span>
+            </summary>
+
+            <div class="twoCol" style="margin-top:10px">
+              <div>
+                <label>국민연금(근로자 부담, %)</label>
+                <input id="ratePension" class="small mono" type="number" inputmode="decimal" step="0.001" min="0" />
+              </div>
+              <div>
+                <label>건강보험(근로자 부담, %)</label>
+                <input id="rateHealth" class="small mono" type="number" inputmode="decimal" step="0.001" min="0" />
+              </div>
+              <div>
+                <label>장기요양(건보 대비, %)</label>
+                <input id="rateCare" class="small mono" type="number" inputmode="decimal" step="0.001" min="0" />
+              </div>
+              <div>
+                <label>고용보험(근로자 부담, %)</label>
+                <input id="rateEmploy" class="small mono" type="number" inputmode="decimal" step="0.001" min="0" />
+              </div>
+            </div>
+
+            <div class="btns" style="margin-top:10px">
+              <button class="btn ghost" id="resetRatesBtn" type="button">이 연도 요율을 기본값으로 되돌리기</button>
+            </div>
+
+            <div class="muted" style="margin-top:8px">
+              ※ 수정값은 <b>현재 탭(RN/AN)</b>에 저장됨.
+            </div>
+          </details>
+
+          <div id="insHint" class="hintBox muted">
+            <div style="font-weight:900; color:#111827; margin-bottom:6px;">보험 자동 계산 기준(안내)</div>
+            • 국민/건강/장기요양: <b>고정급</b> → <b>보수월액(십만원 단위 절사 추정)</b> 기준<br/>
+            • 고용보험: <b>세전총액</b> 기준(10원 절사)<br/>
+            <span class="mono">고정급(예상)</span>: <span class="mono" id="fixedBasePreview">0 원</span><br/>
+            <span class="mono">보수월액(추정)</span>: <span class="mono" id="insuredBasePreview">0 원</span>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label>근로소득세 (원)</label>
+            <input id="incomeTax" class="money" type="text" inputmode="numeric" placeholder="예: 45,000" />
+          </div>
+          <div>
+            <label>지방소득세 (원)</label>
+            <input id="localTax" class="money" type="text" inputmode="numeric" placeholder="보통 근로소득세의 10%" />
+          </div>
+
+          <div>
+            <label>국민연금 (원)</label>
+            <input id="npension" class="money" type="text" inputmode="numeric" />
+          </div>
+          <div>
+            <label>건강보험 (원)</label>
+            <input id="nhealth" class="money" type="text" inputmode="numeric" />
+          </div>
+
+          <div>
+            <label>장기요양보험 (원)</label>
+            <input id="care" class="money" type="text" inputmode="numeric" />
+          </div>
+          <div>
+            <label>고용보험 (원)</label>
+            <input id="employ" class="money" type="text" inputmode="numeric" />
+          </div>
+
+          <div>
+            <label>기타 공제 (원)</label>
+            <input id="etcDeduct" class="money" type="text" inputmode="numeric" placeholder="식대공제/상조회/기타 등" />
+          </div>
+
+          <div class="muted" style="padding: 8px 2px;">
+            ※ 소득세 자동은 “간이세액표” 기반이라 연도별로 달라질 수 있음(파일 교체로 대응)
+          </div>
+        </div>
+      </details>
+
+      <hr class="hr" />
+
       <div class="kv"><div class="k">통상시급</div><div class="v mono" id="hourly">0 원</div></div>
       <div class="kv"><div class="k">연장수당(1.5배)</div><div class="v mono" id="otPay">0 원</div></div>
       <div class="kv"><div class="k">야간수당(가산분 0.5배)</div><div class="v mono" id="nightPremiumPay">0 원</div></div>
@@ -234,6 +393,17 @@
           <div class="smallkv"><span class="k">기본급</span><span class="v mono" id="baseOut">0 원</span></div>
           <div class="smallkv"><span class="k">수당(면허/직무)</span><span class="v mono" id="allowOut">0 원</span></div>
           <div class="smallkv"><span class="k">기타수당</span><span class="v mono" id="extraOut">0 원</span></div>
+
+          <hr class="hr" style="margin:8px 0" />
+
+          <div class="sectionTitle">세후(공제) 상세</div>
+          <div class="smallkv"><span class="k">근로소득세</span><span class="v mono" id="dIncomeTaxOut">0 원</span></div>
+          <div class="smallkv"><span class="k">지방소득세</span><span class="v mono" id="dLocalTaxOut">0 원</span></div>
+          <div class="smallkv"><span class="k">국민연금</span><span class="v mono" id="dNpensionOut">0 원</span></div>
+          <div class="smallkv"><span class="k">건강보험</span><span class="v mono" id="dNhealthOut">0 원</span></div>
+          <div class="smallkv"><span class="k">장기요양</span><span class="v mono" id="dCareOut">0 원</span></div>
+          <div class="smallkv"><span class="k">고용보험</span><span class="v mono" id="dEmployOut">0 원</span></div>
+          <div class="smallkv"><span class="k">기타공제</span><span class="v mono" id="dEtcOut">0 원</span></div>
         </div>
       </details>
 
@@ -244,19 +414,23 @@
       </div>
 
       <div class="muted" style="margin-top:8px">
-        ※ 엑셀 기준: 연장=1.5배 전체, 야간(E)=0.5배 가산분, N/BN=고정수당
+        ※ v3.8.3: 소득세 자동(간이세액표) + 지방세 자동 + 4대보험 자동(절사+연도요율)
       </div>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "salary_calc_v36";
+  <!-- 간이세액표 데이터 (별도 파일) -->
+  <script src="tax_table_2024.js"></script>
 
+  <script>
+    const STORAGE_KEY = "salary_calc_v383";
     const el = (id) => document.getElementById(id);
 
+    // Tabs
     const tabRN = el("tabRN");
     const tabAN = el("tabAN");
 
+    // Inputs (gross)
     const basePay = el("basePay");
     const allowancePay = el("allowancePay");
     const extraPay = el("extraPay");
@@ -271,7 +445,7 @@
     const nightFixedPay = el("nightFixedPay");
     const otHoursExtra = el("otHoursExtra");
 
-    // Simple outputs
+    // Outputs (gross)
     const grossOut = el("gross");
     const hourlyOut = el("hourly");
     const otPayOut = el("otPay");
@@ -279,7 +453,42 @@
     const nightFixedTotalOut = el("nightFixedTotal");
     const holidayPayOut = el("holidayPay");
 
-    // Detail outputs
+    // Net outputs
+    const deductionsTotalOut = el("deductionsTotal");
+    const netOut = el("net");
+
+    // Deductions controls
+    const autoIncomeTax = el("autoIncomeTax");
+    const familyCount = el("familyCount");
+    const withholdingRate = el("withholdingRate");
+    const nonTaxPay = el("nonTaxPay");
+    const taxableWagePreview = el("taxableWagePreview");
+
+    const autoLocalTax = el("autoLocalTax");
+    const auto4Ins = el("auto4Ins");
+
+    const rateYear = el("rateYear");
+    const rateSummary = el("rateSummary");
+    const ratePension = el("ratePension");
+    const rateHealth = el("rateHealth");
+    const rateCare = el("rateCare");
+    const rateEmploy = el("rateEmploy");
+    const resetRatesBtn = el("resetRatesBtn");
+
+    // Deductions inputs
+    const incomeTax = el("incomeTax");
+    const localTax = el("localTax");
+    const npension = el("npension");
+    const nhealth = el("nhealth");
+    const care = el("care");
+    const employ = el("employ");
+    const etcDeduct = el("etcDeduct");
+
+    // Hint previews
+    const fixedBasePreview = el("fixedBasePreview");
+    const insuredBasePreview = el("insuredBasePreview");
+
+    // Details outputs
     const hourlyFormulaOut = el("hourlyFormula");
     const otHoursDetailOut = el("otHoursDetail");
     const nightHoursDetailOut = el("nightHoursDetail");
@@ -289,7 +498,16 @@
     const allowOut = el("allowOut");
     const extraOut = el("extraOut");
 
-    // per-shift outputs
+    // Net detail outputs
+    const dIncomeTaxOut = el("dIncomeTaxOut");
+    const dLocalTaxOut = el("dLocalTaxOut");
+    const dNpensionOut = el("dNpensionOut");
+    const dNhealthOut = el("dNhealthOut");
+    const dCareOut = el("dCareOut");
+    const dEmployOut = el("dEmployOut");
+    const dEtcOut = el("dEtcOut");
+
+    // Per-shift outputs
     const oneDOut = el("oneD");
     const oneEOut = el("oneE");
     const oneBDOut = el("oneBD");
@@ -311,6 +529,12 @@
       AN: { allowancePay:  50000, nightFixedPay: 55000 }
     };
 
+    // ---- 연도별 4대보험 요율 기본값 (단위: %) ----
+    const DEFAULT_RATE_PCT = {
+      "2026": { pension: 4.75, health: 3.595, care: 13.14, employ: 0.9 },
+      "2025": { pension: 4.50, health: 3.545, care: 12.95, employ: 0.9 }
+    };
+
     // Money helpers
     const stripDigits = (s) => String(s ?? "").replace(/[^\d]/g, "");
     const parseMoney = (s) => {
@@ -319,6 +543,16 @@
     };
     const fmtMoney = (n) => (Math.round(Number(n) || 0)).toLocaleString("ko-KR");
     const fmtWon = (n) => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + " 원";
+
+    function n(v){
+      const x = Number(v);
+      return Number.isFinite(x) ? x : 0;
+    }
+
+    function floorToUnit(value, unit){
+      const v = Number(value) || 0;
+      return Math.floor(v / unit) * unit;
+    }
 
     function moneyInputHandler(e) {
       const input = e.target;
@@ -341,9 +575,167 @@
       input.setSelectionRange(pos, pos);
     }
 
-    function n(v){
-      const x = Number(v);
-      return Number.isFinite(x) ? x : 0;
+    function setReadonlyMoneyInput(input, on){
+      input.readOnly = on;
+      input.style.opacity = on ? "0.75" : "1";
+    }
+
+    // ---- store helpers ----
+    function getStoreSkeleton(){
+      return { activeRole: "RN", RN: null, AN: null };
+    }
+
+    function loadStore(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return getStoreSkeleton();
+      try { return JSON.parse(raw); } catch { return getStoreSkeleton(); }
+    }
+
+    function saveStore(store){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function ensureSettingsObject(data){
+      // data.settings 구조:
+      // {
+      //   rateYear: "2026",
+      //   customRatePct: { "2026": {...}|null, "2025": {...}|null },
+      //   tax: { autoIncomeTax, familyCount, withholdingRate, nonTaxPay }
+      // }
+      if (!data.settings) data.settings = {};
+      if (!data.settings.rateYear) data.settings.rateYear = "2026";
+      if (!data.settings.customRatePct) data.settings.customRatePct = { "2026": null, "2025": null };
+      if (!data.settings.tax) data.settings.tax = {};
+      if (!data.settings.tax.familyCount) data.settings.tax.familyCount = 1;
+      if (!data.settings.tax.withholdingRate) data.settings.tax.withholdingRate = 100;
+      if (data.settings.tax.nonTaxPay == null) data.settings.tax.nonTaxPay = "";
+      if (data.settings.tax.autoIncomeTax == null) data.settings.tax.autoIncomeTax = 0;
+      return data;
+    }
+
+    function getActiveYear(){
+      return rateYear.value || "2026";
+    }
+
+    function getRatePctFor(year){
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      const custom = roleData.settings.customRatePct?.[year];
+      const base = DEFAULT_RATE_PCT[year] || DEFAULT_RATE_PCT["2026"];
+      return custom ? { ...base, ...custom } : { ...base };
+    }
+
+    function setCustomRatePctFor(year, ratePct){
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      roleData.settings.customRatePct[year] = { ...ratePct };
+      store[role] = { ...(store[role] ?? {}), ...roleData };
+      saveStore(store);
+    }
+
+    function clearCustomRatePctFor(year){
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      roleData.settings.customRatePct[year] = null;
+      store[role] = { ...(store[role] ?? {}), ...roleData };
+      saveStore(store);
+    }
+
+    function applyYearToUI(year){
+      rateYear.value = year;
+      const r = getRatePctFor(year);
+      ratePension.value = String(r.pension);
+      rateHealth.value  = String(r.health);
+      rateCare.value    = String(r.care);
+      rateEmploy.value  = String(r.employ);
+      rateSummary.value = `국 ${r.pension}% · 건 ${r.health}% · 장 ${r.care}% · 고 ${r.employ}%`;
+    }
+
+    function persistActiveYear(){
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      roleData.settings.rateYear = getActiveYear();
+      store[role] = { ...(store[role] ?? {}), ...roleData };
+      saveStore(store);
+    }
+
+    function getRateDecimalFor(year){
+      const r = getRatePctFor(year);
+      return {
+        pension: (Number(r.pension) || 0) / 100,
+        health:  (Number(r.health) || 0) / 100,
+        care:    (Number(r.care) || 0) / 100,
+        employ:  (Number(r.employ) || 0) / 100
+      };
+    }
+
+    // ---- Income tax (withholding) ----
+    function applyIncomeTaxAuto(gross){
+      const on = !!autoIncomeTax.checked;
+
+      setReadonlyMoneyInput(incomeTax, on);
+
+      familyCount.disabled = !on;
+      withholdingRate.disabled = !on;
+      nonTaxPay.readOnly = !on;
+      nonTaxPay.style.opacity = on ? "1" : "0.75";
+
+      if (!on) return;
+
+      if (typeof window.getIncomeTax2024 !== "function") {
+        // Data file missing or blocked
+        incomeTax.value = "";
+        return;
+      }
+
+      const nonTax = parseMoney(nonTaxPay.value);
+      const taxableWage = Math.max(0, gross - nonTax);
+      taxableWagePreview.value = fmtMoney(taxableWage);
+
+      const fam = Number(familyCount.value) || 1;
+      const ratePct = Number(withholdingRate.value) || 100;
+
+      const tax = window.getIncomeTax2024(taxableWage, fam, ratePct);
+      incomeTax.value = fmtMoney(tax);
+    }
+
+    function applyLocalTaxAuto(){
+      const enabled = !!autoLocalTax.checked;
+      localTax.readOnly = enabled;
+      localTax.style.opacity = enabled ? "0.75" : "1";
+      if (enabled) {
+        const it = parseMoney(incomeTax.value);
+        const lt = Math.round(it * 0.10);
+        localTax.value = fmtMoney(lt);
+      }
+    }
+
+    // ✅ 4대보험 자동(절사 + 연도별 요율)
+    function apply4InsAuto(fixedBase, gross){
+      const on = !!auto4Ins.checked;
+
+      setReadonlyMoneyInput(npension, on);
+      setReadonlyMoneyInput(nhealth, on);
+      setReadonlyMoneyInput(care, on);
+      setReadonlyMoneyInput(employ, on);
+
+      const insuredBase = floorToUnit(fixedBase, 100000);
+      insuredBasePreview.textContent = fmtWon(insuredBase);
+
+      if (!on) return;
+
+      const year = getActiveYear();
+      const rate = getRateDecimalFor(year);
+
+      const pension   = floorToUnit(insuredBase * rate.pension, 10);
+      const health    = floorToUnit(insuredBase * rate.health, 10);
+      const careFee   = floorToUnit(health * rate.care, 10);
+      const employFee = floorToUnit(gross * rate.employ, 10);
+
+      npension.value = fmtMoney(pension);
+      nhealth.value  = fmtMoney(health);
+      care.value     = fmtMoney(careFee);
+      employ.value   = fmtMoney(employFee);
     }
 
     function calc() {
@@ -376,8 +768,32 @@
 
       const gross = base + allow + extra + otPay + nightPremiumPay + nightFixedTotal + holidayPay;
 
+      // 고정급(예상): 기본급(직책 포함해서 입력) + 면허/직무
+      const fixedBase = base + allow;
+      fixedBasePreview.textContent = fmtWon(fixedBase);
+
+      // --- auto flows ---
+      applyIncomeTaxAuto(gross);
+      applyLocalTaxAuto();
+      apply4InsAuto(fixedBase, gross);
+
+      // 공제 합산
+      const dIncomeTax = parseMoney(incomeTax.value);
+      const dLocalTax  = parseMoney(localTax.value);
+      const dNpension  = parseMoney(npension.value);
+      const dNhealth   = parseMoney(nhealth.value);
+      const dCare      = parseMoney(care.value);
+      const dEmploy    = parseMoney(employ.value);
+      const dEtc       = parseMoney(etcDeduct.value);
+
+      const deductionsTotal = dIncomeTax + dLocalTax + dNpension + dNhealth + dCare + dEmploy + dEtc;
+      const net = gross - deductionsTotal;
+
       // Simple
       grossOut.textContent = fmtWon(gross);
+      deductionsTotalOut.textContent = fmtWon(deductionsTotal);
+      netOut.textContent = fmtWon(net);
+
       hourlyOut.textContent = fmtWon(hourly);
       otPayOut.textContent = fmtWon(otPay);
       nightPremiumPayOut.textContent = fmtWon(nightPremiumPay);
@@ -387,13 +803,12 @@
       // Detail
       hourlyFormulaOut.textContent = `(${fmtWon(base)} + ${fmtWon(allow)}) ÷ ${BASE_HOURS}h`;
 
-      // per-shift reference values
       const oneD = hourly * 8;
-      const oneE = hourly * 0.5 * 1;                 // 야간 가산분만
-      const oneBD = hourly * 1.5 * 4;                // 엑셀 기준: 연장 1.5배 전체
-      const oneN = nightFixedEach;                   // 고정수당
-      const oneBN = (hourly * 1.5 * 4) + nightFixedEach; // 연장 + 고정
-      const oneHoliday = hourly * 1.5 * 8;           // 휴일 1일 수당
+      const oneE = hourly * 0.5 * 1;
+      const oneBD = hourly * 1.5 * 4;
+      const oneN = nightFixedEach;
+      const oneBN = (hourly * 1.5 * 4) + nightFixedEach;
+      const oneHoliday = hourly * 1.5 * 8;
 
       oneDOut.textContent = fmtWon(oneD);
       oneEOut.textContent = fmtWon(oneE);
@@ -410,10 +825,33 @@
       baseOut.textContent = fmtWon(base);
       allowOut.textContent = fmtWon(allow);
       extraOut.textContent = fmtWon(extra);
+
+      dIncomeTaxOut.textContent = fmtWon(dIncomeTax);
+      dLocalTaxOut.textContent = fmtWon(dLocalTax);
+      dNpensionOut.textContent = fmtWon(dNpension);
+      dNhealthOut.textContent = fmtWon(dNhealth);
+      dCareOut.textContent = fmtWon(dCare);
+      dEmployOut.textContent = fmtWon(dEmploy);
+      dEtcOut.textContent = fmtWon(dEtc);
+
+      // Keep preview correct when auto off
+      if (!autoIncomeTax.checked) {
+        const nonTax = parseMoney(nonTaxPay.value);
+        const taxableWage = Math.max(0, gross - nonTax);
+        taxableWagePreview.value = fmtMoney(taxableWage);
+      }
+
+      // 자동 주입된 값도 저장 유지
+      if (autoIncomeTax.checked || autoLocalTax.checked || auto4Ins.checked) persist();
     }
 
     function snapshotInputs(){
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      const year = getActiveYear();
+
       return {
+        // gross
         basePay: basePay.value,
         allowancePay: allowancePay.value,
         extraPay: extraPay.value,
@@ -424,11 +862,42 @@
         cntBN: cntBN.value,
         holidayDays: holidayDays.value,
         nightFixedPay: nightFixedPay.value,
-        otHoursExtra: otHoursExtra.value
+        otHoursExtra: otHoursExtra.value,
+
+        // net
+        autoIncomeTax: autoIncomeTax.checked ? 1 : 0,
+        familyCount: familyCount.value,
+        withholdingRate: withholdingRate.value,
+        nonTaxPay: nonTaxPay.value,
+
+        autoLocalTax: autoLocalTax.checked ? 1 : 0,
+        incomeTax: incomeTax.value,
+        localTax: localTax.value,
+
+        auto4Ins: auto4Ins.checked ? 1 : 0,
+        npension: npension.value,
+        nhealth: nhealth.value,
+        care: care.value,
+        employ: employ.value,
+
+        etcDeduct: etcDeduct.value,
+
+        // settings
+        settings: {
+          rateYear: year,
+          customRatePct: roleData.settings.customRatePct,
+          tax: {
+            autoIncomeTax: autoIncomeTax.checked ? 1 : 0,
+            familyCount: Number(familyCount.value) || 1,
+            withholdingRate: Number(withholdingRate.value) || 100,
+            nonTaxPay: nonTaxPay.value
+          }
+        }
       };
     }
 
     function applyInputs(data){
+      // gross
       basePay.value = data.basePay ?? "";
       allowancePay.value = data.allowancePay ?? "";
       extraPay.value = data.extraPay ?? "";
@@ -442,6 +911,58 @@
 
       nightFixedPay.value = data.nightFixedPay ?? "";
       otHoursExtra.value = data.otHoursExtra ?? "";
+
+      // net (tax settings)
+      // If stored value is missing, keep the HTML default (checked) to reduce friction.
+      const storedAutoIncome = (data.autoIncomeTax ?? data.settings?.tax?.autoIncomeTax);
+      if (storedAutoIncome === 0 || storedAutoIncome === "0") autoIncomeTax.checked = false;
+      else if (storedAutoIncome === 1 || storedAutoIncome === "1") autoIncomeTax.checked = true;
+
+      familyCount.value = String(data.familyCount ?? data.settings?.tax?.familyCount ?? familyCount.value ?? "1");
+      withholdingRate.value = String(data.withholdingRate ?? data.settings?.tax?.withholdingRate ?? withholdingRate.value ?? "100");
+      nonTaxPay.value = data.nonTaxPay ?? data.settings?.tax?.nonTaxPay ?? nonTaxPay.value ?? "";
+
+      // net
+
+      const storedAutoLocal = data.autoLocalTax;
+      if (storedAutoLocal === 0 || storedAutoLocal === "0") autoLocalTax.checked = false;
+      else if (storedAutoLocal === 1 || storedAutoLocal === "1") autoLocalTax.checked = true;
+      // else keep HTML default
+      incomeTax.value = data.incomeTax ?? "";
+      localTax.value = data.localTax ?? "";
+
+      const storedAuto4 = data.auto4Ins;
+      if (storedAuto4 === 0 || storedAuto4 === "0") auto4Ins.checked = false;
+      else if (storedAuto4 === 1 || storedAuto4 === "1") auto4Ins.checked = true;
+      // else keep HTML default
+      npension.value = data.npension ?? "";
+      nhealth.value = data.nhealth ?? "";
+      care.value = data.care ?? "";
+      employ.value = data.employ ?? "";
+
+      etcDeduct.value = data.etcDeduct ?? "";
+
+      // settings
+      const settings = data.settings ?? {};
+      const year = settings.rateYear || "2026";
+
+      // customRatePct를 store에 반영(깨진 상태 방지)
+      const store = loadStore();
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      if (settings.customRatePct) roleData.settings.customRatePct = settings.customRatePct;
+      if (settings.tax) roleData.settings.tax = { ...roleData.settings.tax, ...settings.tax };
+      roleData.settings.rateYear = year;
+      store[role] = { ...(store[role] ?? {}), ...roleData };
+      saveStore(store);
+
+      applyYearToUI(year);
+
+      // UI lock states
+      setReadonlyMoneyInput(incomeTax, autoIncomeTax.checked);
+      setReadonlyMoneyInput(npension, auto4Ins.checked);
+      setReadonlyMoneyInput(nhealth, auto4Ins.checked);
+      setReadonlyMoneyInput(care, auto4Ins.checked);
+      setReadonlyMoneyInput(employ, auto4Ins.checked);
     }
 
     function ensureDefaultsIfEmpty(){
@@ -449,19 +970,12 @@
       if (!stripDigits(allowancePay.value)) allowancePay.value = fmtMoney(d.allowancePay);
       if (!stripDigits(nightFixedPay.value)) nightFixedPay.value = fmtMoney(d.nightFixedPay);
 
-      [basePay, allowancePay, nightFixedPay, extraPay].forEach(inp => {
+      [
+        basePay, allowancePay, nightFixedPay, extraPay,
+        incomeTax, localTax, npension, nhealth, care, employ, etcDeduct, nonTaxPay
+      ].forEach(inp => {
         inp.value = fmtMoney(parseMoney(inp.value));
       });
-    }
-
-    function loadStore(){
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { activeRole: "RN", RN: null, AN: null };
-      try { return JSON.parse(raw); } catch { return { activeRole: "RN", RN: null, AN: null }; }
-    }
-
-    function saveStore(store){
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
     }
 
     function persist(){
@@ -483,6 +997,7 @@
 
       applyInputs(store[nextRole] ?? {});
       ensureDefaultsIfEmpty();
+      persist();
       calc();
     }
 
@@ -497,51 +1012,107 @@
       }
     }
 
-    // Events
+    // ---- Events ----
     tabRN.addEventListener("click", () => switchRole("RN"));
     tabAN.addEventListener("click", () => switchRole("AN"));
 
-    [basePay, allowancePay, nightFixedPay, extraPay].forEach(inp => {
+    // money inputs
+    [
+      basePay, allowancePay, nightFixedPay, extraPay,
+      incomeTax, localTax, npension, nhealth, care, employ, etcDeduct, nonTaxPay
+    ].forEach(inp => {
       inp.addEventListener("input", (e) => { moneyInputHandler(e); persist(); calc(); });
       inp.addEventListener("change", (e) => { moneyInputHandler(e); persist(); calc(); });
     });
 
+    // number inputs
     [cntD, cntE, cntN, cntBD, cntBN, holidayDays, otHoursExtra].forEach(inp => {
       inp.addEventListener("input", () => { persist(); calc(); });
       inp.addEventListener("change", () => { persist(); calc(); });
+    });
+
+    // toggles
+    autoIncomeTax.addEventListener("change", () => { persist(); calc(); });
+    familyCount.addEventListener("change", () => { persist(); calc(); });
+    withholdingRate.addEventListener("change", () => { persist(); calc(); });
+
+    autoLocalTax.addEventListener("change", () => { persist(); calc(); });
+    auto4Ins.addEventListener("change", () => { persist(); calc(); });
+
+    // Year select (4ins)
+    rateYear.addEventListener("change", () => {
+      persistActiveYear();
+      applyYearToUI(getActiveYear());
+      persist();
+      calc();
+    });
+
+    // Rate inputs (save custom for current year)
+    function handleRateEdit(){
+      const year = getActiveYear();
+      const ratePct = {
+        pension: Number(ratePension.value) || 0,
+        health:  Number(rateHealth.value) || 0,
+        care:    Number(rateCare.value) || 0,
+        employ:  Number(rateEmploy.value) || 0
+      };
+      setCustomRatePctFor(year, ratePct);
+      applyYearToUI(year);
+      persist();
+      calc();
+    }
+
+    [ratePension, rateHealth, rateCare, rateEmploy].forEach(inp => {
+      inp.addEventListener("input", handleRateEdit);
+      inp.addEventListener("change", handleRateEdit);
+    });
+
+    resetRatesBtn.addEventListener("click", () => {
+      const year = getActiveYear();
+      clearCustomRatePctFor(year);
+      applyYearToUI(year);
+      persist();
+      calc();
     });
 
     copySummaryBtn.addEventListener("click", () => {
       const text =
 `[월급 계산기 - ${role} (요약)]
 - 세전 합계(예상): ${grossOut.textContent}
-- 통상시급: ${hourlyOut.textContent}
-- 연장수당: ${otPayOut.textContent}
-- 야간수당: ${nightPremiumPayOut.textContent}
-- 야간고정: ${nightFixedTotalOut.textContent}
-- 휴일수당: ${holidayPayOut.textContent}`;
+- 공제 합계(예상): ${deductionsTotalOut.textContent}
+- 세후 실수령(예상): ${netOut.textContent}
+
+[자동 계산]
+- 소득세 자동: ${autoIncomeTax.checked ? "ON" : "OFF"} (가족수 ${familyCount.value}, ${withholdingRate.value}%)
+- 지방소득세 자동: ${autoLocalTax.checked ? "ON" : "OFF"}
+- 4대보험 자동: ${auto4Ins.checked ? "ON" : "OFF"} / 연도: ${getActiveYear()}`;
       copyText(text, copySummaryBtn);
     });
 
     copyDetailBtn.addEventListener("click", () => {
+      const year = getActiveYear();
+      const r = getRatePctFor(year);
       const text =
 `[월급 계산기 - ${role} (상세)]
 - 세전 합계(예상): ${grossOut.textContent}
+- 공제 합계(예상): ${deductionsTotalOut.textContent}
+- 세후 실수령(예상): ${netOut.textContent}
 
-[근무 1회당 기준금액(참고)]
-- D(8h): ${oneDOut.textContent}
-- E 야간가산분(1h×0.5): ${oneEOut.textContent}
-- BD 연장(4h×1.5): ${oneBDOut.textContent}
-- N 고정: ${oneNOut.textContent}
-- BN(연장+고정): ${oneBNOut.textContent}
-- 휴일 1일(8h×1.5): ${oneHolidayOut.textContent}
+[자동 계산]
+- 소득세 자동: ${autoIncomeTax.checked ? "ON" : "OFF"} (가족수 ${familyCount.value}, ${withholdingRate.value}%)
+- 비과세(입력): ${nonTaxPay.value || "0"}
+- 지방소득세 자동: ${autoLocalTax.checked ? "ON" : "OFF"}
+- 4대보험 자동: ${auto4Ins.checked ? "ON" : "OFF"} / 연도: ${year}
+- 4대보험 요율(%): 국 ${r.pension} / 건 ${r.health} / 장 ${r.care} / 고 ${r.employ}
 
-[핵심 결과]
-- 통상시급: ${hourlyOut.textContent}
-- 연장수당: ${otPayOut.textContent}
-- 야간수당: ${nightPremiumPayOut.textContent}
-- 야간고정: ${nightFixedTotalOut.textContent}
-- 휴일수당: ${holidayPayOut.textContent}`;
+[공제]
+- 근로소득세: ${dIncomeTaxOut.textContent}
+- 지방소득세: ${dLocalTaxOut.textContent}
+- 국민연금: ${dNpensionOut.textContent}
+- 건강보험: ${dNhealthOut.textContent}
+- 장기요양: ${dCareOut.textContent}
+- 고용보험: ${dEmployOut.textContent}
+- 기타공제: ${dEtcOut.textContent}`;
       copyText(text, copyDetailBtn);
     });
 
@@ -566,159 +1137,18 @@
 
       applyInputs(store[role] ?? {});
       ensureDefaultsIfEmpty();
+
+      // seed settings if missing
+      const roleData = ensureSettingsObject(store[role] ?? {});
+      const initYear = roleData.settings.rateYear || "2026";
+      applyYearToUI(initYear);
+
+      // preview init
+      taxableWagePreview.value = fmtMoney(0);
+
       persist();
       calc();
     })();
   </script>
-
-<div class="pwa-install-banner" id="pwaInstallBanner" role="dialog" aria-live="polite">
-  <div>
-    <strong>월급계산기</strong>를 홈 화면에 추가하면 <b>앱처럼</b> 쓸 수 있어요.
-    <div style="opacity:.75; font-size:12px; margin-top:2px;">오프라인에서도 열립니다 · 업데이트는 자동 반영</div>
-  </div>
-  <div class="pwa-install-actions">
-    <button class="pwa-btn pwa-btn-ghost" id="pwaInstallLater">나중에</button>
-    <button class="pwa-btn pwa-btn-primary" id="pwaInstallNow">설치</button>
-  </div>
-</div>
-<div class="pwa-toast" id="pwaToast"></div>
-
-<script>
-(() => {
-  const APP_VERSION = "3.6";
-  const toastEl = document.getElementById("pwaToast");
-  const bannerEl = document.getElementById("pwaInstallBanner");
-  const btnLater = document.getElementById("pwaInstallLater");
-  const btnNow = document.getElementById("pwaInstallNow");
-
-  const showToast = (msg, ms=3800) => {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
-    toastEl.style.display = "block";
-    window.clearTimeout(showToast._t);
-    showToast._t = window.setTimeout(() => toastEl.style.display = "none", ms);
-  };
-
-  // --- Install prompt (Android Chrome 등) ---
-  let deferredPrompt = null;
-  const canShowBanner = () => {
-    try {
-      const key = "pwa_install_hide_until";
-      const until = Number(localStorage.getItem(key) || "0");
-      return Date.now() > until;
-    } catch (e) { return true; }
-  };
-  const hideBannerForDays = (days) => {
-    try {
-      localStorage.setItem("pwa_install_hide_until", String(Date.now() + days*24*60*60*1000));
-    } catch (e) {}
-    if (bannerEl) bannerEl.style.display = "none";
-  };
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    // mini-infobar 막고, 우리가 안내 띄움
-    e.preventDefault();
-    deferredPrompt = e;
-    if (bannerEl && canShowBanner()) bannerEl.style.display = "flex";
-  });
-
-  // 이미 설치되어 있으면 안내 숨김
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-  if (isStandalone && bannerEl) bannerEl.style.display = "none";
-
-  if (btnLater) btnLater.addEventListener("click", () => hideBannerForDays(7));
-  if (btnNow) btnNow.addEventListener("click", async () => {
-    // iOS는 beforeinstallprompt가 없음 -> 안내 토스트
-    const ua = navigator.userAgent || "";
-    const isiOS = /iPhone|iPad|iPod/i.test(ua);
-    const isKakao = /KAKAOTALK/i.test(ua);
-    if (isiOS) {
-      if (isKakao) {
-        showToast("카톡 내 브라우저에선 설치가 제한될 수 있어요. 우측 상단 메뉴 → ‘브라우저에서 열기’ 후, 공유 버튼 → ‘홈 화면에 추가’!");
-      } else {
-        showToast("사파리에서 공유 버튼 → ‘홈 화면에 추가’를 눌러 설치할 수 있어요.");
-      }
-      hideBannerForDays(7);
-      return;
-    }
-
-    if (!deferredPrompt) {
-      // 지원 안되거나 이미 한 번 처리된 경우
-      showToast("설치 안내가 안 뜨면 브라우저 메뉴에서 ‘홈 화면에 추가’를 찾아보세요.");
-      hideBannerForDays(7);
-      return;
-    }
-
-    bannerEl && (bannerEl.style.display = "none");
-    deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
-    deferredPrompt = null;
-    if (choice && choice.outcome === "accepted") {
-      showToast("설치 완료! 홈 화면에서 ‘월급계산기’를 열어보세요 🙂");
-    } else {
-      hideBannerForDays(7);
-    }
-  });
-
-  // --- Service worker + 자동 업데이트 반영 ---
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", async () => {
-      try {
-        const reg = await navigator.serviceWorker.register("./service-worker.js");
-
-        // 새 SW가 설치되면 사용자에게 새 버전 적용 여부를 안내
-        reg.addEventListener("updatefound", () => {
-          const newWorker = reg.installing;
-          if (!newWorker) return;
-          newWorker.addEventListener("statechange", () => {
-            if (newWorker.state === "installed") {
-              if (navigator.serviceWorker.controller) {
-                // 이미 구 SW로 열려있음 -> 새로고침 안내
-                const ok = confirm("새 버전이 있어요. 지금 업데이트할까요?");
-                if (ok) {
-                  newWorker.postMessage({ type: "SKIP_WAITING" });
-                }
-              }
-            }
-          });
-        });
-
-        // 컨트롤러가 바뀌면(새 SW 적용) 자동 새로고침
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-
-        // 주기적으로 업데이트 체크 (5분)
-        setInterval(() => reg.update().catch(() => {}), 5 * 60 * 1000);
-      } catch (e) {
-        // noop
-      }
-    });
-  }
-
-  // iOS/카톡에서 설치 안내가 필요한 경우: 한 번만 힌트 띄우기
-  (function iOSHintOnce(){
-    const ua = navigator.userAgent || "";
-    const isiOS = /iPhone|iPad|iPod/i.test(ua);
-    if (!isiOS) return;
-    if (isStandalone) return;
-    try {
-      const key = "ios_install_hint_shown_v" + APP_VERSION;
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, "1");
-    } catch (e) {}
-
-    const isKakao = /KAKAOTALK/i.test(ua);
-    if (isKakao) {
-      showToast("설치하려면: 우측 상단 메뉴 → ‘브라우저에서 열기’ → 공유 버튼 → ‘홈 화면에 추가’");
-    } else {
-      showToast("설치하려면: 사파리 공유 버튼 → ‘홈 화면에 추가’");
-    }
-  })();
-})();
-</script>
 </body>
 </html>
