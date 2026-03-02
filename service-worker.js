@@ -45,3 +45,11 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+
+// Allow the page to trigger immediate activation
+self.addEventListener('message', (event) => {
+  if (event && event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});

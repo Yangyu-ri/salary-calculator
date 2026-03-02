@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>월급 계산기 (세전/세후) v3.8.3</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111827" />
   <style>
     :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans KR", sans-serif; }
     body { margin: 0; padding: 16px; background: #f6f7f9; }
@@ -1150,5 +1152,37 @@
       calc();
     })();
   </script>
+
+  <script>
+    // PWA: register service worker
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+
+          // If a new SW is waiting, activate it immediately and reload
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const sw = reg.installing;
+            if (!sw) return;
+            sw.addEventListener('statechange', () => {
+              if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+                // New version installed, reload to use it
+                window.location.reload();
+              }
+            });
+          });
+        } catch (e) {
+          console.warn('ServiceWorker registration failed:', e);
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
