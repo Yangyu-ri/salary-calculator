@@ -1,10 +1,10 @@
-const CACHE_NAME = 'salary-calc-v3.8.6-202603021919';
+const CACHE_NAME = 'salary-calc-v4.0.0-20260615';
 
 const FILES_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './tax_table_2024.js'
+  './tax_table_2026_03.js'
 ];
 
 // Install: pre-cache core assets
